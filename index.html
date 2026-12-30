@@ -1,1 +1,98 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Assistant AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#10182b;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+header{text-align:center;padding:20px}
+h1{color:#54d9ff}
+.card{
+ background:#1d2a43;
+ padding:18px;
+ border-radius:16px;
+ margin:15px 0;
+}
+button{
+ background:#087fca;
+ color:white;
+ border:0;
+ padding:13px;
+ border-radius:10px;
+ font-size:16px;
+ margin:5px;
+}
+input{max-width:100%}
+#preview{width:100%;border-radius:12px;margin-top:12px}
+.directions{display:flex;flex-wrap:wrap;justify-content:center}
+.status{color:#75e8a5}
+</style>
+</head>
+<body>
+<header>
+<h1>🐧 Game Assistant AI</h1>
+<p>Tu asistente inteligente multijuegos</p>
+</header>
+
+<div class="card">
+<h2>🎮 Seleccionar juego</h2>
+<select id="game">
+<option>Slippy Post</option>
+<option>Próximamente: otros juegos</option>
+</select>
+</div>
+
+<div class="card">
+<h2>📷 Analizar pantalla</h2>
+<p>Seleccioná una captura del tablero.</p>
+<input type="file" id="photo" accept="image/*">
+<img id="preview" hidden>
+<p id="status" class="status">Esperando captura...</p>
+</div>
+
+<div class="card">
+<h2>🧠 Asistente de movimientos</h2>
+<p id="advice">Cargá una captura para comenzar.</p>
+<div class="directions">
+<button onclick="move('⬆️ Arriba')">⬆️ Arriba</button>
+<button onclick="move('⬅️ Izquierda')">⬅️ Izquierda</button>
+<button onclick="move('➡️ Derecha')">➡️ Derecha</button>
+<button onclick="move('⬇️ Abajo')">⬇️ Abajo</button>
+</div>
+</div>
+
+<div class="card">
+<h2>🎯 Objetivos</h2>
+<p>Reconocimiento preparado para distintos colores, formas y cantidades.</p>
+<p>Cartas y otros objetos: reconocimiento pendiente de implementar.</p>
+</div>
+
+<script>
+document.getElementById('photo').onchange=function(){
+ const file=this.files[0];
+ if(!file)return;
+ const img=document.getElementById('preview');
+ img.src=URL.createObjectURL(file);
+ img.hidden=false;
+ document.getElementById('status').textContent=
+ 'Captura cargada. Lista para analizar.';
+ document.getElementById('advice').textContent=
+ 'La captura está cargada, pero todavía falta implementar el reconocimiento automático.';
+};
+function move(direction){
+ document.getElementById('advice').textContent=
+ 'Movimiento seleccionado: '+direction;
+}
+</script>
+</body>
+</html>
+
