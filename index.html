@@ -340,15 +340,30 @@ function pushBarrels(original,first,dx,dy){
      if((used&bit)!==0n)break;
     }
 
-    if(barrels.includes(next)){
-     const updated=pushBarrels(barrels,next,dx,dy);
-     if(updated.some((p,i)=>p!==barrels[i])||
-        updated.length!==barrels.length){
-      barrels=updated;
-      pushed=true;
-     }
-     break;
-    }
+    
+if(barrels.includes(next)){
+ const updated=pushBarrels(barrels,next,dx,dy);
+
+ const changed=updated.some(
+  (p,i)=>p!==barrels[i]
+ );
+
+ if(changed){
+  barrels=updated;
+
+  // El pingüino ocupa el lugar
+  // donde estaba el barril.
+  x=nx;
+  y=ny;
+  pos=next;
+
+  moved=true;
+  pushed=true;
+ }
+
+ break;
+}
+
 
     // Al salir de una grieta, el suelo se rompe.
     if(cells[pos]==="crack"){
