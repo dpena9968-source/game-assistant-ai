@@ -5,53 +5,142 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Assistant AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:14px;background:#101827;color:white;font-family:Arial;text-align:center}
+
+body{
+ margin:0;
+ padding:14px;
+ background:#101827;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+}
+
 h1{color:#55d6ff}
 p{color:#cbd5e1}
-.tools{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0}
-button,select,input{padding:10px;border:0;border-radius:8px;font-weight:bold;background:#26364d;color:white}
+
+.tools{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ justify-content:center;
+ margin:14px 0;
+}
+
+button,select,input{
+ padding:10px;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+ background:#26364d;
+ color:white;
+}
+
 button.active{background:#087eae}
-#board{display:grid;gap:3px;width:100%;max-width:500px;margin:16px auto}
-.cell{aspect-ratio:1;background:#dce7ee;color:#172033;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,4vw,24px);font-weight:bold;min-width:0}
-.primary{background:#087eae;padding:15px 20px;font-size:16px}
-#result{background:#1e3047;padding:14px;border-radius:10px;margin-top:15px;line-height:1.7;overflow-wrap:anywhere}
-.config{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;align-items:center}
+
+#board{
+ display:grid;
+ gap:3px;
+ width:100%;
+ max-width:500px;
+ margin:16px auto;
+}
+
+.cell{
+ aspect-ratio:1;
+ background:#dce7ee;
+ color:#172033;
+ border-radius:4px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:clamp(11px,4vw,24px);
+ font-weight:bold;
+ min-width:0;
+}
+
+.primary{
+ background:#087eae;
+ padding:15px 20px;
+ font-size:16px;
+}
+
+#result{
+ background:#1e3047;
+ padding:14px;
+ border-radius:10px;
+ margin-top:15px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+
+.config{
+ display:flex;
+ justify-content:center;
+ gap:12px;
+ flex-wrap:wrap;
+ align-items:center;
+}
+
 .config label{font-size:14px}
 small{color:#aab9ca}
 </style>
 </head>
+
 <body>
 
 <h1>🎮 GAME ASSISTANT AI</h1>
 <p>Asistente de movimientos para tus juegos</p>
 
 <h3>📐 Tamaño del tablero</h3>
+
 <div class="config">
 <label>Columnas<br>
 <select id="cols">
-<option>6</option><option>7</option><option selected>8</option>
-<option>9</option><option>10</option><option>11</option>
-<option>12</option><option>13</option><option>14</option><option>15</option>
-</select></label>
+<option>6</option>
+<option>7</option>
+<option selected>8</option>
+<option>9</option>
+<option>10</option>
+<option>11</option>
+<option>12</option>
+<option>13</option>
+<option>14</option>
+<option>15</option>
+</select>
+</label>
+
 <label>Filas<br>
 <select id="rows">
-<option>6</option><option>7</option><option>8</option>
-<option>9</option><option selected>10</option><option>11</option>
-<option>12</option><option>13</option><option>14</option><option>15</option>
-</select></label>
+<option>6</option>
+<option>7</option>
+<option>8</option>
+<option>9</option>
+<option selected>10</option>
+<option>11</option>
+<option>12</option>
+<option>13</option>
+<option>14</option>
+<option>15</option>
+</select>
+</label>
+
 <button onclick="createBoard()">Crear tablero</button>
 </div>
 
 <p id="sizeInfo"></p>
 
 <h3>🎯 Límite de movimientos</h3>
+
 <div class="config">
 <label>Movimientos máximos<br>
-<input id="moveLimit" type="number" min="1" max="500" value="100">
+<input id="moveLimit" type="number"
+min="1" max="500" value="100">
 </label>
 </div>
+
 <p><small>Cada deslizamiento completo cuenta como un movimiento, incluyendo las flechas.</small></p>
 
 <div class="tools" id="tools">
@@ -84,89 +173,158 @@ Elegí el tamaño y colocá las piezas.
 <p><small>Colocá los elementos como aparecen en el juego.</small></p>
 
 <script>
-let rows=10,cols=8;
+
+let rows=10;
+let cols=8;
 let cells=Array(rows*cols).fill("empty");
 let tool="player";
 
 const symbols={
- empty:"",player:"🐧",card:"🃏",
- wall:"🟦",cloud:"☁️",crack:"🟫",
- barrel:"🛢️",goal:"📮",
- up:"⬆️",down:"⬇️",left:"⬅️",right:"➡️"
+ empty:"",
+ player:"🐧",
+ card:"🃏",
+ wall:"🟦",
+ cloud:"☁️",
+ crack:"🟫",
+ barrel:"🛢️",
+ goal:"📮",
+ up:"⬆️",
+ down:"⬇️",
+ left:"⬅️",
+ right:"➡️"
 };
 
 const board=document.getElementById("board");
 const result=document.getElementById("result");
 
 function draw(){
- board.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+
+ board.style.gridTemplateColumns=
+ `repeat(${cols},minmax(0,1fr))`;
+
  board.innerHTML="";
+
  cells.forEach((type,i)=>{
+
   const c=document.createElement("div");
+
   c.className="cell";
   c.textContent=symbols[type];
+
   c.onclick=()=>place(i);
+
   board.appendChild(c);
+
  });
+
  document.getElementById("sizeInfo").textContent=
  `Tablero: ${cols} columnas × ${rows} filas = ${rows*cols} casillas`;
+
 }
 
 function createBoard(){
+
  rows=Number(document.getElementById("rows").value);
  cols=Number(document.getElementById("cols").value);
+
  cells=Array(rows*cols).fill("empty");
+
  draw();
+
  result.innerHTML="Nuevo tablero creado.";
+
 }
 
 function place(i){
+
  if(tool==="player"||tool==="goal"){
+
   cells=cells.map(x=>x===tool?"empty":x);
+
  }
+
  cells[i]=tool;
+
  draw();
+
  result.innerHTML="Casilla actualizada.";
+
 }
 
 document.querySelectorAll("[data-tool]").forEach(b=>{
+
  b.onclick=()=>{
+
   tool=b.dataset.tool;
-  document.querySelectorAll("[data-tool]").forEach(x=>x.classList.remove("active"));
+
+  document.querySelectorAll("[data-tool]").forEach(x=>{
+   x.classList.remove("active");
+  });
+
   b.classList.add("active");
+
  };
+
 });
 
 function clearBoard(){
+
  cells=Array(rows*cols).fill("empty");
+
  draw();
+
  result.innerHTML="Tablero vacío.";
+
 }
 
 function solve(){
+
  const start=cells.indexOf("player");
  const goal=cells.indexOf("goal");
- const cards=cells.map((v,i)=>v==="card"?i:-1).filter(i=>i>=0);
- const cracks=cells.map((v,i)=>v==="crack"?i:-1).filter(i=>i>=0);
- const initialBarrels=cells.map((v,i)=>v==="barrel"?i:-1).filter(i=>i>=0);
+
+ const cards=cells.map((v,i)=>
+  v==="card"?i:-1
+ ).filter(i=>i>=0);
+
+ const cracks=cells.map((v,i)=>
+  v==="crack"?i:-1
+ ).filter(i=>i>=0);
+
+ const initialBarrels=cells.map((v,i)=>
+  v==="barrel"?i:-1
+ ).filter(i=>i>=0);
 
  const limit=Number(document.getElementById("moveLimit").value);
 
  if(!Number.isInteger(limit)||limit<1||limit>500){
+
   result.innerHTML="⚠️ El límite debe estar entre 1 y 500 movimientos.";
   return;
- }
- if(start<0||goal<0||cards.length===0){
-  result.innerHTML="⚠️ Colocá el pingüino, el buzón y por lo menos una carta.";
-  return;
- }
- if(cards.length>50||cracks.length>50){
-  result.innerHTML="⚠️ Hay demasiadas piezas especiales.";
-  return;
+
  }
 
- const cardBits=new Map(cards.map((p,i)=>[p,1n<<BigInt(i)]));
- const crackBits=new Map(cracks.map((p,i)=>[p,1n<<BigInt(i)]));
+ if(start<0||goal<0||cards.length===0){
+
+  result.innerHTML="⚠️ Colocá el pingüino, el buzón y por lo menos una carta.";
+  return;
+
+ }
+
+ if(cards.length>50||cracks.length>50){
+
+  result.innerHTML="⚠️ Hay demasiadas piezas especiales.";
+  return;
+
+ }
+
+ const cardBits=new Map(
+  cards.map((p,i)=>[p,1n<<BigInt(i)])
+ );
+
+ const crackBits=new Map(
+  cracks.map((p,i)=>[p,1n<<BigInt(i)])
+ );
+
  const allCards=(1n<<BigInt(cards.length))-1n;
 
  const dirs=[
@@ -188,146 +346,100 @@ function solve(){
  }
 
  function fixedBlock(p){
+
   const t=cells[p];
-  return t==="wall"||t==="cloud"||
-         t==="crack"||t==="card"||t==="goal";
+
+  return t==="wall"||
+         t==="cloud"||
+         t==="crack"||
+         t==="card"||
+         t==="goal";
+
  }
 
- 
-function pushBarrels(original,first,dx,dy){
- let positions=original.slice();
+ // Mover un barril hasta el siguiente obstáculo.
+ function pushBarrels(original,first,dx,dy){
 
- let x=first%cols;
- let y=Math.floor(first/cols);
-
- // El barril se desliza hasta encontrar
- // un obstáculo o el borde del tablero.
- while(true){
-  const nx=x+dx;
-  const ny=y+dy;
-
-  if(!inside(nx,ny))break;
-
-  const next=ny*cols+nx;
-
-  if(fixedBlock(next))break;
-
-  // Otro barril también funciona como pared.
-  if(positions.includes(next))break;
-
-  x=nx;
-  y=ny;
- }
-
- positions=positions.filter(p=>p!==first);
- positions.push(y*cols+x);
-
- return positions.sort((a,b)=>a-b);
-}
   let positions=original.slice();
 
-  const fx=first%cols;
-  const fy=Math.floor(first/cols);
+  let x=first%cols;
+  let y=Math.floor(first/cols);
 
-  let line=positions.filter(p=>{
-   const x=p%cols,y=Math.floor(p/cols);
-   if(dx!==0)return y===fy&&(x-fx)*dx>0;
-   return x===fx&&(y-fy)*dy>0;
-  });
+  while(true){
 
-  line.sort((a,b)=>{
-   const da=dx!==0?(a%cols-fx)*dx:
-    (Math.floor(a/cols)-fy)*dy;
-   const db=dx!==0?(b%cols-fx)*dx:
-    (Math.floor(b/cols)-fy)*dy;
-   return da-db;
-  });
+   const nx=x+dx;
+   const ny=y+dy;
 
-  const chain=[first];
-  let previous=first;
+   if(!inside(nx,ny))break;
 
-  for(const candidate of line){
-   let x=previous%cols;
-   let y=Math.floor(previous/cols);
-   const tx=candidate%cols;
-   const ty=Math.floor(candidate/cols);
-   let clear=true;
+   const next=ny*cols+nx;
 
-   while(x!==tx||y!==ty){
-    x+=dx;y+=dy;
-    if(x===tx&&y===ty)break;
-    if(!inside(x,y)||fixedBlock(y*cols+x)){
-     clear=false;break;
-    }
-   }
-   if(!clear)break;
-   chain.push(candidate);
-   previous=candidate;
+   if(fixedBlock(next))break;
+
+   if(positions.includes(next))break;
+
+   x=nx;
+   y=ny;
+
   }
 
-  for(const originalPos of chain){
-   let current=positions.indexOf(originalPos);
-   if(current<0)continue;
+  positions=positions.filter(p=>p!==first);
 
-   positions.splice(current,1);
-
-   let x=originalPos%cols;
-   let y=Math.floor(originalPos/cols);
-
-   while(true){
-    const nx=x+dx,ny=y+dy;
-    if(!inside(nx,ny))break;
-
-    const next=ny*cols+nx;
-    if(fixedBlock(next)||positions.includes(next))break;
-
-    x=nx;y=ny;
-   }
-
-   positions.push(y*cols+x);
-  }
+  positions.push(y*cols+x);
 
   return positions.sort((a,b)=>a-b);
+
  }
 
  const sortedBarrels=initialBarrels.slice().sort((a,b)=>a-b);
 
  const queue=[{
-  pos:start,got:0n,used:0n,
+  pos:start,
+  got:0n,
+  used:0n,
   barrels:sortedBarrels,
   path:[]
  }];
 
  const seen=new Set();
+
  seen.add(start+"|0|0|"+sortedBarrels.join(","));
 
- let head=0,answer=null;
+ let head=0;
+ let answer=null;
+
  const maxStates=250000;
 
  while(head<queue.length&&head<maxStates){
+
   const s=queue[head++];
 
   if(s.path.length>=limit)continue;
 
   for(const initialDir of dirs){
+
    let dx=initialDir.dx;
    let dy=initialDir.dy;
 
    let x=s.pos%cols;
    let y=Math.floor(s.pos/cols);
+
    let pos=s.pos;
    let got=s.got;
    let used=s.used;
+
    let barrels=s.barrels.slice();
+
    let moved=false;
    let pushed=false;
 
-   // Evita recorridos infinitos si varias flechas
-   // forman un circuito cerrado.
    const visitedDuringSlide=new Set();
 
    while(true){
-    const nx=x+dx,ny=y+dy;
+
+    const nx=x+dx;
+    const ny=y+dy;
+
     if(!inside(nx,ny))break;
 
     const next=ny*cols+nx;
@@ -336,103 +448,155 @@ function pushBarrels(original,first,dx,dy){
     if(type==="wall"||type==="cloud")break;
 
     if(type==="crack"){
+
      const bit=crackBits.get(next);
+
      if((used&bit)!==0n)break;
+
     }
 
-    
-if(barrels.includes(next)){
- const updated=pushBarrels(barrels,next,dx,dy);
+    // Encuentro con un barril.
+    if(barrels.includes(next)){
 
- const changed=updated.some(
-  (p,i)=>p!==barrels[i]
- );
+     const updated=pushBarrels(
+      barrels,next,dx,dy
+     );
 
- if(changed){
-  barrels=updated;
+     const changed=
+      updated.join(",")!==barrels.join(",");
 
-  // El pingüino ocupa el lugar
-  // donde estaba el barril.
-  x=nx;
-  y=ny;
-  pos=next;
+     if(changed){
 
-  moved=true;
-  pushed=true;
- }
+      barrels=updated;
 
- break;
-}
+      // El pingüino ocupa el lugar anterior
+      // del barril.
+      x=nx;
+      y=ny;
+      pos=next;
 
+      moved=true;
+      pushed=true;
 
-    // Al salir de una grieta, el suelo se rompe.
+     }
+
+     break;
+
+    }
+
+    // El suelo se rompe cuando el pingüino sale.
     if(cells[pos]==="crack"){
+
      used|=crackBits.get(pos);
+
     }
 
     x=nx;
     y=ny;
     pos=next;
+
     moved=true;
 
     if(cardBits.has(pos)){
+
      got|=cardBits.get(pos);
+
     }
 
-    if(pos===goal&&got===allCards)break;
+    if(pos===goal&&got===allCards){
 
-    // Al entrar en una flecha cambia la dirección
-    // y continúa automáticamente en esa dirección.
+     break;
+
+    }
+
+    // Las flechas cambian la dirección.
     if(arrowDirections[type]){
+
      dx=arrowDirections[type].dx;
      dy=arrowDirections[type].dy;
+
     }
 
+    // Evitar circuitos infinitos.
     const slideKey=pos+"|"+dx+"|"+dy;
+
     if(visitedDuringSlide.has(slideKey)){
+
      break;
+
     }
+
     visitedDuringSlide.add(slideKey);
+
    }
 
    if(!moved&&!pushed)continue;
 
-   // Todo el recorrido, incluyendo las flechas,
-   // se guarda como un único movimiento.
    const path=[...s.path,initialDir];
 
    if(pos===goal&&got===allCards){
+
     answer=path;
     break;
+
    }
 
    const barrelKey=barrels.join(",");
-   const key=pos+"|"+got.toString()+"|"+
-    used.toString()+"|"+barrelKey;
+
+   const key=
+    pos+"|"+
+    got.toString()+"|"+
+    used.toString()+"|"+
+    barrelKey;
 
    if(!seen.has(key)){
+
     seen.add(key);
-    queue.push({pos,got,used,barrels,path});
+
+    queue.push({
+     pos,
+     got,
+     used,
+     barrels,
+     path
+    });
+
    }
+
   }
 
   if(answer)break;
+
  }
 
  if(answer){
-  result.innerHTML="<strong>✅ ¡Ruta encontrada!</strong><br>"+
+
+  result.innerHTML=
+   "<strong>✅ ¡Ruta encontrada!</strong><br>"+
    "Movimientos: "+answer.length+" de "+limit+
    "<br><br>"+
-   answer.map((d,i)=>(i+1)+". "+d.arrow+" "+d.name).join("<br>")+
+   answer.map((d,i)=>
+    (i+1)+". "+d.arrow+" "+d.name
+   ).join("<br>")+
    "<br><br>Realizá los movimientos uno por uno. Las flechas se recorren automáticamente.";
+
  }else if(head>=maxStates){
-  result.innerHTML="⚠️ El tablero requiere demasiados cálculos.";
+
+  result.innerHTML=
+   "⚠️ El tablero requiere demasiados cálculos. Probá simplificarlo.";
+
  }else{
-  result.innerHTML="❌ No encontré una ruta dentro del límite. Revisá el tablero o aumentá los movimientos.";
+
+  result.innerHTML=
+   "❌ No encontré una ruta dentro del límite. Revisá el tablero o aumentá los movimientos.";
+
  }
+
 }
 
 draw();
+
 </script>
+
 </body>
 </html>
