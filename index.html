@@ -193,7 +193,37 @@ function solve(){
          t==="crack"||t==="card"||t==="goal";
  }
 
- function pushBarrels(original,first,dx,dy){
+ 
+function pushBarrels(original,first,dx,dy){
+ let positions=original.slice();
+
+ let x=first%cols;
+ let y=Math.floor(first/cols);
+
+ // El barril se desliza hasta encontrar
+ // un obstáculo o el borde del tablero.
+ while(true){
+  const nx=x+dx;
+  const ny=y+dy;
+
+  if(!inside(nx,ny))break;
+
+  const next=ny*cols+nx;
+
+  if(fixedBlock(next))break;
+
+  // Otro barril también funciona como pared.
+  if(positions.includes(next))break;
+
+  x=nx;
+  y=ny;
+ }
+
+ positions=positions.filter(p=>p!==first);
+ positions.push(y*cols+x);
+
+ return positions.sort((a,b)=>a-b);
+}
   let positions=original.slice();
 
   const fx=first%cols;
